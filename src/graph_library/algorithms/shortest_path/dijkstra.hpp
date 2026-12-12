@@ -5,6 +5,7 @@
 #include <type_traits>
 #include <utility>
 
+#include "graph_library/detail/checked_add.hpp"
 #include "graph_library/core/graph_types.hpp"
 #include "graph_library/core/graph_errors.hpp"
 #include "graph_library/core/graph_interface_rules.hpp"
@@ -71,7 +72,7 @@ namespace graph_library
 
             // Se intenta mejorar la distancia de cada vecino pasando por current
             graph.for_each_neighbor(current, [&](VertexId next, const W& weight) {
-                W candidate = current_distance + weight;
+                W candidate = detail::checked_add(current_distance, weight);
 
                 // Mejoramos/actualizamos el camino por el nuevo camino solamente 
                 // si nunca se alcanzo este vertice o si el nuevo camino es mas barato

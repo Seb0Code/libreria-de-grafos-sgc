@@ -2,6 +2,7 @@
 
 #include <cstddef>
 #include <utility>
+#include <new>
 
 #include "graph_library/core/graph_errors.hpp"
 
@@ -170,9 +171,10 @@ namespace graph_library
                     throw CapacityError("DynamicArray: tamanio solicitado demasiado grande");
                 }
 
-                // ! Debe aplicarse el try catch de bad_Alloc libreria new
                 // Reservamos memoria para la nueva capacidad
-                T* new_data = new T[new_capacity];
+                T* new_data = nullptr;
+                try { new_data = new T[new_capacity]; }
+                catch (const std::bad_alloc&) { throw MemoryError(); }
 
                 // Intenamos mover (o copiar si puede arrojar excepciones) los elementos
                 // al nuevo contenedor

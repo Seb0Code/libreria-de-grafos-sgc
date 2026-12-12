@@ -2,6 +2,7 @@
 
 #include <cstddef>
 #include <utility>
+#include <new>
 
 #include "graph_library/core/graph_errors.hpp"
 
@@ -43,7 +44,10 @@ namespace graph_library
             // Insertar a la pila
             void push(T value) {
                 // Crear un nuevo nodo en el tope
-                Node* node = new Node(std::move(value));
+                Node* node = nullptr;
+                try { node = new Node(std::move(value)); }
+                catch (const std::bad_alloc&) { throw MemoryError(); }
+                
                 node->next = top_;
                 top_ = node;
                 // Aumentamos el tamano de la pila

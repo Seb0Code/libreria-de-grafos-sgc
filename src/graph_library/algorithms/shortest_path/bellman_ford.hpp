@@ -4,6 +4,7 @@
 #include <optional>
 #include <utility>
 
+#include "graph_library/detail/checked_add.hpp"
 #include "graph_library/core/graph_types.hpp"
 #include "graph_library/core/graph_errors.hpp"
 #include "graph_library/core/graph_interface_rules.hpp"
@@ -48,7 +49,7 @@ namespace graph_library
                 // Para cada vecino del vertice
                 graph.for_each_neighbor(from, [&](VertexId to, const W& weight) {
                     // Calculamos el nuevo costo
-                    const W new_cost = *result.distance[from] + weight;
+                    const W new_cost = detail::checked_add(*result.distance[from], weight);
 
                     // Si no habia ningun valor o si el nuevo costo es menor
                     if (!result.distance[to].has_value() || new_cost < *result.distance[to]) {

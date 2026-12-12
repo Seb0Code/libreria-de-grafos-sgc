@@ -2,6 +2,7 @@
 
 #include <cstddef>
 #include <utility>
+#include <new>
 
 #include "graph_library/core/graph_errors.hpp"
 #include "dynamic_array.hpp"

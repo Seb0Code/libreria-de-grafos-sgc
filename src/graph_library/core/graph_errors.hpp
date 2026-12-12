@@ -82,12 +82,19 @@ namespace graph_library
     };
 
     // Tipo de Error: Hay un ciclo de peso total negativo alcanzable desde el vertice inicial
-    // Esto causaque no exista un 'camino mas corto' (siempre se podria disminuir dando vueltas sin limite)
+    // Esto causa que no exista un 'camino mas corto' (siempre se podria disminuir dando vueltas sin limite)
     class NegativeCycleError : public GraphError {
         public:
             // Construimos el mensaje por defecto o si el desarrollador envia un mensaje
             // como parametro se construye un GraphError con ese mensaje
             explicit NegativeCycleError(const char* message = "ciclo de peso negativo") noexcept
                 : GraphError(message) {}
+    };
+
+    // Tipo de Error: No hay memoria disponible 
+    class MemoryError : public GraphError {
+        public:
+            explicit MemoryError(const char* message = "memoria insuficiente") noexcept
+            : GraphError(message) {}
     };
 }

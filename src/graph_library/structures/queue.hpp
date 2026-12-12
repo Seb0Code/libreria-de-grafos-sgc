@@ -2,6 +2,7 @@
 
 #include <cstddef>
 #include <utility>
+#include <new>
 
 #include "graph_library/core/graph_errors.hpp"
 
@@ -35,7 +36,10 @@ namespace graph_library
             // Encola al final
             void enqueue(T value) {
                 // Crear el nuevo nodo moviendo el valor del parametro hacia el nodo
-                Node* node = new Node(std::move(value));
+                Node* node = nullptr;
+                try { node = new Node(std::move(value)); }
+                catch (const std::bad_alloc&) { throw MemoryError(); }
+                
                 // Si la cola esta vacia 
                 if (!first_) first_ = last_ = node;
                 else {

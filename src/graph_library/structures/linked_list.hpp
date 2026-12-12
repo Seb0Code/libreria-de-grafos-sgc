@@ -2,6 +2,8 @@
 
 #include <cstddef>
 #include <utility>
+#include <new>
+#include "graph_library/core/graph_errors.hpp"
 
 namespace graph_library
 {
@@ -80,7 +82,11 @@ namespace graph_library
 
             void insert_front(T value) {
                 //Crear e insertar al incio
-                Node* node = new Node(std::move(value));
+                
+                Node* node = nullptr;
+                try { node = new Node(std::move(value)); }
+                catch (const std::bad_alloc&) { throw MemoryError(); }
+
                 node->next = head_;
                 head_ = node;
                 // Si la lista estaba vacia se reasigna tail
@@ -89,7 +95,11 @@ namespace graph_library
             }
 
             void insert_back(T value) {
-                Node* node = new Node(std::move(value));
+                
+                Node* node = nullptr;
+                try { node = new Node(std::move(value)); }
+                catch (const std::bad_alloc&) { throw MemoryError(); }
+
                 // Si la lista esta vacia
                 if (!tail_) head_ = tail_ = node;
                 // Si no se inserta al final
