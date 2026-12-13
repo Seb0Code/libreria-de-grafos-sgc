@@ -123,6 +123,19 @@ El menu interactivo tambien puede compilarse sin CMake, como los ejercicios:
 g++ -std=c++20 -Wall -Wextra -I src src/examples/interactive_graph.cpp -o bin/graph_interactive
 ```
 
+### Formato de los datos de prueba
+
+`bin/mapa.txt` y `bin/tareas.txt` usan una linea de configuracion seguida por vertices y aristas:
+
+```text
+config dirigido ponderado con_signo
+vertice Analisis
+vertice Diseno
+arista 0 1 4
+```
+
+Se permiten lineas vacias y comentarios que comiencen con `#`. Las opciones de configuracion y los campos de cada arista se validan; ante un error, el programa indica la linea y no abre el menu con un grafo parcialmente cargado. Los IDs de los vertices se asignan segun el orden de las lineas `vertice`, asi que si se cambia ese orden tambien hay que revisar los IDs usados por todas las lineas `arista`.
+
 ## Guía de uso
 
 ### 1. Configurar el grafo
