@@ -20,7 +20,7 @@ Librería de grafos reutilizable y con un solo encabezado (*header-only*), const
 ## Requisitos
 
 - Un compilador con soporte de **C++20** (desarrollada con GCC en MinGW-w64, MSYS2 UCRT64).
-- **CMake 3.20 o superior** para compilar el programa interactivo y las pruebas locales. La librería no necesita compilarse: basta con añadir la carpeta `include/` al *include path*.
+- **CMake 3.20 o superior** para compilar el programa interactivo y las pruebas locales. La librería no necesita compilarse: basta con añadir la carpeta `src/` al *include path*.
 
 ## Estructura del proyecto
 
@@ -28,18 +28,10 @@ Librería de grafos reutilizable y con un solo encabezado (*header-only*), const
 graph_library/
 ├── CMakeLists.txt
 ├── README.md
-├── include/graph_library/
-│   ├── graph_library.hpp           # único include que necesita el usuario
-│   ├── core/                       # graph_types, graph_errors, graph_interface_rules
-│   ├── structures/                 # dynamic_array, linked_list, stack, queue, min_priority_queue
-│   ├── representations/            # adjacency_list, adjacency_matrix
-│   ├── algorithms/
-│   │   ├── traversal/              # bfs, dfs
-│   │   ├── shortest_path/          # dijkstra, bellman_ford
-│   │   └── connectivity/           # connected_components, cycle_detection
-│   └── detail/                     # disjoint_set (apoyo interno)
-├── tests/                          # pruebas locales, un ejecutable por archivo
-└── examples/                       # cuatro ejercicios basicos y menu interactivo
+├── bin/                    # ejecutable y datos de prueba (mapa.txt, tareas.txt)
+└── src/
+    ├── graph_library/      # la libreria (graph_library.hpp es el unico include)
+    └── examples/           # ejemplos basicos y menu interactivo
 ```
 
 ## Compilar y ejecutar
@@ -50,19 +42,19 @@ cmake --build build
 ctest --test-dir build --output-on-failure
 ```
 
-El ejecutable principal es `build/graph_interactive.exe` en Windows. Permite escoger la representacion (lista o matriz), direccion, pesos y politica de pesos; luego mantiene un menu para crear, consultar y modificar el grafo, ejecutar BFS/DFS, Dijkstra/Bellman-Ford y revisar componentes y ciclos hasta que se seleccione salir.
+El ejecutable principal es `bin/graph_interactive.exe` en Windows. Al iniciar permite cargar los datos de prueba de `bin/` o crear un grafo vacio, y escoger la representacion (lista o matriz), direccion, pesos y politica de pesos; luego mantiene un menu para crear, consultar y modificar el grafo, ejecutar BFS/DFS, Dijkstra/Bellman-Ford y revisar componentes y ciclos hasta que se seleccione salir.
 
 Cada archivo de prueba presente produce su propio ejecutable en `build/`: `test_smoke`, `test_graph`, `test_dijkstra`, `test_algorithms`, `test_linked_list`, `test_representations` y `test_traversal`. Las pruebas son locales; si algun archivo no esta disponible, CMake lo informa y omite ese ejecutable. Se pueden ejecutar individualmente, por ejemplo `cmake --build build --target test_algorithms`, o en conjunto con CTest.
 
 También se puede compilar un archivo suelto sin CMake:
 
 ```bash
-g++ -std=c++20 -Wall -Wextra -I include examples/basic_graph.cpp -o basic_graph
+g++ -std=c++20 -Wall -Wextra -I src src/examples/basic_graph.cpp -o basic_graph
 ```
 
 ### Usar la librería en otro proyecto
 
-- **Sin CMake:** copia la carpeta `include/` y añade esa ruta al compilador (`-I include`).
+- **Sin CMake:** copia la carpeta `src/` y añade esa ruta al compilador (`-I src`).
 - **Con CMake:** `add_subdirectory(graph_library)` y luego `target_link_libraries(mi_programa PRIVATE graph_library)`.
 
 En ambos casos solo hace falta un include:
@@ -115,7 +107,7 @@ Distancia Norte -> Sur: 200 km
 Norte Centro Sur
 ```
 
-La carpeta `examples/` contiene cuatro ejercicios basicos independientes y el programa interactivo principal:
+La carpeta `src/examples/` contiene cuatro ejercicios basicos independientes y el programa interactivo principal:
 
 | Ejemplo | Qué muestra |
 |---|---|
@@ -128,7 +120,7 @@ La carpeta `examples/` contiene cuatro ejercicios basicos independientes y el pr
 El menu interactivo tambien puede compilarse sin CMake, como los ejercicios:
 
 ```bash
-g++ -std=c++20 -Wall -Wextra -I include examples/interactive_graph.cpp -o graph_interactive
+g++ -std=c++20 -Wall -Wextra -I src src/examples/interactive_graph.cpp -o bin/graph_interactive
 ```
 
 ## Guía de uso
@@ -220,8 +212,9 @@ try {
 | `InvalidVertexError` | el vértice no existe o fue eliminado (también si el vértice inicial de un algoritmo no existe) |
 | `InvalidEdgeError` | la arista ya existe (al crearla) o no existe (al eliminarla) |
 | `InvalidWeightError` | peso explícito en un grafo no ponderado; peso que no cumple la política; Dijkstra con aristas negativas |
-| `CapacityError` | se agotaron los IDs de vértice o se pidió un tamaño imposible |
+| `CapacityError` | se agotaron los IDs de vértice, se pidió un tamaño imposible o una suma de pesos desborda |
 | `NegativeCycleError` | Bellman-Ford encontró un ciclo negativo alcanzable desde el inicio |
+| `MemoryError` | no hay memoria disponible en las estructuras propias |
 | `EmptyStructureError` | `pop`, `top`, `front`, `back`... sobre una estructura vacía |
 | `OutOfRangeError` | índice fuera de rango en `DynamicArray::at` |
 
@@ -275,12 +268,11 @@ Las usa la librería internamente, pero también se pueden usar por separado inc
 
 ## Limitaciones conocidas
 
-- Con pesos enteros, las sumas de distancias (Dijkstra, Bellman-Ford) pueden desbordar si los pesos son enormes: en ese caso usar un tipo más amplio (`long long`).
+- Si una suma de pesos no cabe en el tipo se lanza `CapacityError`; para pesos enormes usar un tipo mas amplio (`long long`).
 - Los IDs eliminados no se reciclan, y el espacio de un vértice eliminado no se recupera (en la matriz permanecen su fila y su columna).
 - La matriz usa memoria O(V²) aunque tenga pocas aristas.
 - `VertexData` debe tener constructor por defecto.
 - Las estructuras no son seguras para uso concurrente.
-<!-- PENDIENTE: nota sobre std::bad_alloc (convertirla en CapacityError o documentar que puede salir) -->
 
 ## Pruebas
 
